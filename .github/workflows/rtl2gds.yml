@@ -1,0 +1,46 @@
+name: RV32I RTL-to-GDSII & PPA Sweep
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  rtl-sim-and-pipeline-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Icarus Verilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+
+      - name: Run RV32I RTL Simulation
+        run: |
+          iverilog -g2001 -o sim.vvp rtl/*.v tb/rv32i_core_tb.v
+          vvp sim.vvp
+
+      - name: Run Python Pipeline Unit Tests
+        run: python3 -m unittest discover -s tests -v
+
+  openlane-rtl2gds-smoke:
+    runs-on: ubuntu-latest
+    needs: rtl-sim-and-pipeline-tests
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run OpenLane2 RTL-to-GDSII PPA Sweep
+        run: |
+          python3 scripts/run_sweep.py --mode openlane --max-runs 4
+          python3 scripts/generate_report.py
+
+      - name: Upload PPA Reports and GDSII Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: rv32i-ppa-artifacts
+          path: |
+            reports/PPA_TRADEOFF_REPORT.md
+            reports/ppa_dashboard.html
+            reports/ppa_data.json
+            runs/**/final/gds/*.gds
+            runs/**/final/def/*.def
