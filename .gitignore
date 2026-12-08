@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.vvp
+runs/
+.volare/
+*.vcd
