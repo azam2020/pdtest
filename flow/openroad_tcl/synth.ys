@@ -1,0 +1,19 @@
+# Yosys Synthesis Script for rv32i_core (Sky130HD)
+# Usage: yosys -s flow/openroad_tcl/synth.ys
+
+read_verilog rtl/rv32i_alu.v
+read_verilog rtl/rv32i_regfile.v
+read_verilog rtl/rv32i_decoder.v
+read_verilog rtl/rv32i_core.v
+
+hierarchy -check -top rv32i_core
+proc; opt; fsm; opt; memory; opt
+techmap; opt
+
+# Map flip-flops and combinational logic to Sky130HD standard cells
+dfflibmap -liberty ${LIB_FILE}
+abc -liberty ${LIB_FILE} -D ${CLOCK_PERIOD_PS}
+
+clean -purge
+stat -liberty ${LIB_FILE}
+write_verilog -noattr ${NETLIST_PATH}

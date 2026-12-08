@@ -1,0 +1,18 @@
+{
+  "design_name": "rv32i_core",
+  "pdk": "sky130A",
+  "flow_mode": "openlane",
+  "docker_image_openlane": "ghcr.io/efabless/openlane2:latest",
+  "docker_image_openroad": "openroad/flow-ubuntu22.04-builder:latest",
+  "parameters": {
+    "clock_period_ns": [6.5, 8.0, 10.0],
+    "fp_core_util": [40, 55, 70],
+    "pl_target_density_pct": [50, 65],
+    "fp_aspect_ratio": [1.0]
+  },
+  "constraints": {
+    "max_drc_violations": 0,
+    "min_wns_ns": 0.0,
+    "min_hold_wns_ns": 0.0
+  }
+}
